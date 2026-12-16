@@ -17,6 +17,12 @@ if (app.Environment.IsProduction())
     app.UseHttpsRedirection();
 }
 
+// In Docker the pages call /docker/API/...
+if (app.Environment.IsEnvironment("Docker"))
+{
+    app.UsePathBase("/docker");
+}
+
 app.UseExceptionHandler("/Run/Error");
 app.UseStaticFiles();
 app.UseRouting();

@@ -1,0 +1,10 @@
+services:
+  mvccoexp:
+    build: .
+    image: coexp:ui-net10
+    ports:
+      - "127.0.0.1:8088:8080"
+    restart: unless-stopped
+  rcoexp:
+    image: soniaruiz/coexp:r
+    restart: unless-stopped
