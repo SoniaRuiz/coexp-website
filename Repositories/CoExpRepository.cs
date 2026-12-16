@@ -22,7 +22,7 @@ namespace CoExp_Web.Repositories
     /// </summary>
     public class CoExpRepository
     {
-
+       
         /// <summary>
         /// Property to manage the http connection
         /// </summary>
@@ -65,9 +65,9 @@ namespace CoExp_Web.Repositories
             PrivateEnv = "https://rytenlab.com/api_private/";
             DockerEnv = "http://rcoexp:8800/";
             PostData = null;
+           
 
-
-            if (hostingEnvironment.EnvironmentName == "Production")
+            if(hostingEnvironment.EnvironmentName == "Production")
             {
                 coexpURL = ProductionEnv;
             }
@@ -85,6 +85,14 @@ namespace CoExp_Web.Repositories
             }
 
         }
+        
+        /// <summary>
+        /// Builds a request body. The serialiser escapes every value, so input cannot add fields.
+        /// </summary>
+        private static string ToJson(params (string Name, string Value)[] fields)
+        {
+            return JsonConvert.SerializeObject(fields.ToDictionary(f => f.Name, f => f.Value ?? string.Empty));
+        }
 
         /// <summary>
         /// Method to obtain data from 'getNetworkCategories' API method. This method makes a GET request.
@@ -96,7 +104,7 @@ namespace CoExp_Web.Repositories
             string response;
             //Set the URL with parameters. This URL will allow us to establish a communication with
             //CoExp R application API (published using Plumber R package)
-            if (coexpURL == ProductionEnv)
+            if(coexpURL == ProductionEnv)
                 coexpURL += "GetNetworkCategories";
             else
                 coexpURL += "getNetworkCategories";
@@ -121,7 +129,7 @@ namespace CoExp_Web.Repositories
             else
                 coexpURL += "getAvailableNetworks";
 
-            PostData = "{\"category\":\"" + coexpdata.Category + "\"}";
+            PostData = ToJson(("category", coexpdata.Category));
 
             //Make the request
             var finalResponse = await _adapter.POSTHttpRequestJSON(coexpURL, PostData);
@@ -137,14 +145,12 @@ namespace CoExp_Web.Repositories
             if (coexpURL == ProductionEnv)
             {
                 coexpURL += "GetAvailableModules";
-                PostData = "{\"network\":\"" + coexpdata.Network +
-                "\",\"category\":\"" + coexpdata.Category + "\"}";
+                PostData = ToJson(("network", coexpdata.Network), ("category", coexpdata.Category));
             }
             else
             {
                 coexpURL += "getModulesFromTissue";
-                PostData = "{\"tissue\":\"" + coexpdata.Network +
-                "\",\"which.one\":\"" + coexpdata.Category + "\"}";
+                PostData = ToJson(("tissue", coexpdata.Network), ("which.one", coexpdata.Category));
             }
 
             //Make the request
@@ -152,7 +158,7 @@ namespace CoExp_Web.Repositories
 
             //Return the response
             return finalResponse;
-        }
+        }  
 
         public async Task<string> GetMM(CoexpParams coexpdata)
         {
@@ -161,16 +167,12 @@ namespace CoExp_Web.Repositories
             if (coexpURL == ProductionEnv)
             {
                 coexpURL += "GetMM";
-                PostData = "{\"network\":\"" + coexpdata.Network +
-                "\",\"category\":\"" + coexpdata.Category +
-                "\",\"module\":\"" + coexpdata.ModuleColor + "\"}";
+                PostData = ToJson(("network", coexpdata.Network), ("category", coexpdata.Category), ("module", coexpdata.ModuleColor));
             }
             else
             {
                 coexpURL += "getMM";
-                PostData = "{\"tissue\":\"" + coexpdata.Network +
-                "\",\"which.one\":\"" + coexpdata.Category +
-                "\",\"module\":\"" + coexpdata.ModuleColor + "\"}";
+                PostData = ToJson(("tissue", coexpdata.Network), ("which.one", coexpdata.Category), ("module", coexpdata.ModuleColor));
             }
 
             //Make the request
@@ -203,15 +205,13 @@ namespace CoExp_Web.Repositories
             if (coexpURL == ProductionEnv)
             {
                 coexpURL += "GetGOFromTissue";
-                PostData = "{\"network\":\"" + coexpdata.Network +
-                "\",\"category\":\"" + coexpdata.Category + "\"}";
+                PostData = ToJson(("network", coexpdata.Network), ("category", coexpdata.Category));
             }
             else
             {
                 coexpURL += "getGOFromTissue";
-                PostData = "{\"tissue\":\"" + coexpdata.Network +
-                "\",\"which.one\":\"" + coexpdata.Category + "\"}";
-            }
+                PostData = ToJson(("tissue", coexpdata.Network), ("which.one", coexpdata.Category));
+            }     
 
             //Make the request
             var finalResponse = await _adapter.POSTHttpRequestJSON(coexpURL, PostData);
@@ -232,14 +232,12 @@ namespace CoExp_Web.Repositories
             if (coexpURL == ProductionEnv)
             {
                 coexpURL += "GetCellTypeFromTissue";
-                PostData = "{\"network\":\"" + coexpdata.Network +
-                "\",\"category\":\"" + coexpdata.Category + "\"}";
+                PostData = ToJson(("network", coexpdata.Network), ("category", coexpdata.Category));
             }
             else
             {
                 coexpURL += "getCellTypeFromTissue";
-                PostData = "{\"tissue\":\"" + coexpdata.Network +
-                "\",\"which.one\":\"" + coexpdata.Category + "\"}";
+                PostData = ToJson(("tissue", coexpdata.Network), ("which.one", coexpdata.Category));
             }
 
             //Make the request
@@ -268,7 +266,7 @@ namespace CoExp_Web.Repositories
 
             foreach (var category in categories)
             {
-                if (category != String.Empty)
+                if(category != String.Empty)
                 {
                     var categoryData = category.Split("|");
                     var categoryLabel = categoryData[0];
@@ -278,7 +276,7 @@ namespace CoExp_Web.Repositories
                     else
                         networks = categoryData[1];
 
-                    if (networks.Contains("**"))
+                    if(networks.Contains("**"))
                         networks = networks.Remove(networks.Length - 2);
 
 
@@ -287,20 +285,20 @@ namespace CoExp_Web.Repositories
                     if (coexpURL == ProductionEnv)
                     {
                         requestUrl = coexpURL + "ReportOnGenesMultipleTissue";
-                        PostData = "{\"networks\":\"" + networks + "\",\"category\":\"" + categoryLabel + "\",\"genes\":\"" + coexpdata.Genes + "\"}";
+                        PostData = ToJson(("networks", networks), ("category", categoryLabel), ("genes", coexpdata.Genes));
                     }
                     else
                     {
                         requestUrl = coexpURL + "reportOnGenesMultipleTissue";
-                        PostData = "{\"tissues\":\"" + networks + "\",\"which.one\":\"" + categoryLabel + "\",\"genes\":\"" + coexpdata.Genes + "\"}";
+                        PostData = ToJson(("tissues", networks), ("which.one", categoryLabel), ("genes", coexpdata.Genes));
                     }
 
                     //Make the request
                     localResponse = await _adapter.POSTHttpRequestJSON(requestUrl, PostData);
-
+                                     
                     if (!localResponse.StartsWith("Problems") && !localResponse.Contains("error"))
                     {
-                        JObject item = JObject.Parse(localResponse);
+                        JObject item = JObject.Parse(localResponse);                     
                         responses.Add((JArray)item.SelectToken("report"));
                     }
                     else
@@ -315,18 +313,18 @@ namespace CoExp_Web.Repositories
             {
                 foreach (JArray response in responses)
                 {
-                    foreach (var e in response)
+                    foreach(var e in response)
                     {
                         finalJSONresponse.Add(e);
                     }
-
+                    
                 }
 
                 return finalJSONresponse.ToString();
             }
             else
-                //Return the response
-                return finalResponse;
+            //Return the response
+            return finalResponse;
         }
 
         public async Task<string> GlobalReportOnGenes(CoexpParams coexpdata)
@@ -344,7 +342,7 @@ namespace CoExp_Web.Repositories
             coexpdata.MultipleSelectionData = coexpdata.MultipleSelectionData.Replace("}", "");
 
             var categories = (coexpdata.MultipleSelectionData).Split("**");
-
+            
             foreach (var category in categories)
             {
                 if (category != String.Empty)
@@ -374,7 +372,7 @@ namespace CoExp_Web.Repositories
                     }
                     if (localNetworks.Split(",").Length > 1)
                     {
-                        for (var i = 0; i < localNetworks.Split(",").Length - 1; i++)
+                        for(var i = 0; i< localNetworks.Split(",").Length-1; i++)
                         {
                             categoriesLabel = categoriesLabel + "," + localCategory;
                         }
@@ -386,41 +384,37 @@ namespace CoExp_Web.Repositories
             if (coexpURL == ProductionEnv)
             {
                 coexpURL += "GlobalReportOnGenes";
-                PostData = "{\"categories\":\"" + categoriesLabel + "\",\"networks\":\"" + networks + "\",\"genes\":\"" + coexpdata.Genes + "\"}";
+                PostData = ToJson(("categories", categoriesLabel), ("networks", networks), ("genes", coexpdata.Genes));
             }
             else
             {
                 coexpURL += "globalReportOnGenes";
-                PostData = "{\"categories\":\"" + categoriesLabel + "\",\"tissues\":\"" + networks + "\",\"genes\":\"" + coexpdata.Genes + "\"}";
+                PostData = ToJson(("categories", categoriesLabel), ("tissues", networks), ("genes", coexpdata.Genes));
             }
-
+            
             //Make the request
             finalResponse = await _adapter.POSTHttpRequestJSON(coexpURL, PostData);
-
+            
             return finalResponse;
         }
 
-
+        
         public async Task<string> GetModuleTOMGraph(CoexpParams coexpdata)
         {
             if (coexpURL == ProductionEnv)
             {
                 coexpURL += "GetModuleTOMGraph";
-                PostData = "{\"network\":\"" + coexpdata.Network +
-                "\",\"category\":\"" + coexpdata.Category +
-                "\",\"module\":\"" + coexpdata.ModuleColor + "\",\"topgenes\":\"" + coexpdata.TopGenes + "\"}";
+                PostData = ToJson(("network", coexpdata.Network), ("category", coexpdata.Category), ("module", coexpdata.ModuleColor), ("topgenes", coexpdata.TopGenes.ToString()));
             }
             else
             {
                 coexpURL += "getModuleTOMGraph";
-                PostData = "{\"tissue\":\"" + coexpdata.Network +
-                "\",\"which.one\":\"" + coexpdata.Category +
-                "\",\"module\":\"" + coexpdata.ModuleColor + "\",\"topgenes\":\"" + coexpdata.TopGenes + "\"}";
+                PostData = ToJson(("tissue", coexpdata.Network), ("which.one", coexpdata.Category), ("module", coexpdata.ModuleColor), ("topgenes", coexpdata.TopGenes.ToString()));
             }
-
+            
             //Make the request
             var finalResponse = await _adapter.POSTHttpRequestJSON(coexpURL, PostData);
-
+            
             return finalResponse.ToString();
         }
 
@@ -432,16 +426,12 @@ namespace CoExp_Web.Repositories
             if (coexpURL == ProductionEnv)
             {
                 coexpURL += "GetModuleTOMGenes";
-                PostData = "{\"network\":\"" + coexpdata.Network +
-                "\",\"category\":\"" + coexpdata.Category +
-                "\",\"module\":\"" + coexpdata.ModuleColor + "\"}";
+                PostData = ToJson(("network", coexpdata.Network), ("category", coexpdata.Category), ("module", coexpdata.ModuleColor));
             }
             else
             {
                 coexpURL += "getModuleTOMGenes";
-                PostData = "{\"tissue\":\"" + coexpdata.Network +
-                "\",\"which.one\":\"" + coexpdata.Category +
-                "\",\"module\":\"" + coexpdata.ModuleColor + "\"}";
+                PostData = ToJson(("tissue", coexpdata.Network), ("which.one", coexpdata.Category), ("module", coexpdata.ModuleColor));
 
             }
 

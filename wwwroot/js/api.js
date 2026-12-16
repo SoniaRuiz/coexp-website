@@ -414,7 +414,7 @@ API.prototype.getAvailableNetworks = function (category, network) {
         //Make a request to CoExp-R-software's API
 
         $.ajax({
-            url: '/' + environment + '/API/GetAvailableNetworks?Category=' + category,
+            url: '/' + environment + '/API/GetAvailableNetworks?Category=' + encodeURIComponent(category),
             type: 'GET',
             success: function (data) {
                 if (data.indexOf("Problems") >= 0) {
@@ -465,7 +465,7 @@ API.prototype.getAvailableModules = function (category, network) {
         //Make a request to CoExp-R-software's API
 
         $.ajax({
-            url: '/' + environment + '/API/GetAvailableModules?Category=' + category + '&Network=' + network,
+            url: '/' + environment + '/API/GetAvailableModules?Category=' + encodeURIComponent(category) + '&Network=' + encodeURIComponent(network),
             type: 'GET',
             success: function (data) {
                 if (data.indexOf("Problems") >= 0) {
@@ -515,8 +515,8 @@ API.prototype.getModuleTOMGenes = function (category, network, module) {
         //Make a request to CoExp-R-software's API
         $("body").addClass("loading");
         $.ajax({
-            url: '/' + environment + '/API/GetModuleTOMGenes?Category=' + category +
-                '&Network=' + network + '&ModuleColor=' + module,
+            url: '/' + environment + '/API/GetModuleTOMGenes?Category=' + encodeURIComponent(category) +
+                '&Network=' + encodeURIComponent(network) + '&ModuleColor=' + encodeURIComponent(module),
             type: 'GET',
             success: function (data) {
                 if (data.indexOf("Problems") >= 0) {
@@ -827,7 +827,7 @@ API.prototype.getGOFromTissue = function (category, tissue, moduleColor) {
     }
         
     $.ajax({
-        url: '/' + environment + '/API/GetGOFromTissue?Category=' + category + '&Network=' + tissue,
+        url: '/' + environment + '/API/GetGOFromTissue?Category=' + encodeURIComponent(category) + '&Network=' + encodeURIComponent(tissue),
         type: 'GET',
         success: function (data) {
             
@@ -952,7 +952,7 @@ API.prototype.getCellTypeFromTissue = function (category, tissue, moduleColor) {
         moduleColor = null;
     }
     $.ajax({
-        url: '/' + environment + '/API/GetCellTypeFromTissue?Category=' + category + '&Network=' + tissue,
+        url: '/' + environment + '/API/GetCellTypeFromTissue?Category=' + encodeURIComponent(category) + '&Network=' + encodeURIComponent(tissue),
         type: 'GET',
         success: function (data) {
             if (data.indexOf("Problems") >= 0) {
@@ -1912,7 +1912,7 @@ API.prototype.getMM = function (network, category, module) {
     else
         //Make a request to CoExp-R-software's API
         $.ajax({
-            url: '/' + environment + '/API/GetMM?Category=' + category + '&Network=' + network + '&ModuleColor=' + module,
+            url: '/' + environment + '/API/GetMM?Category=' + encodeURIComponent(category) + '&Network=' + encodeURIComponent(network) + '&ModuleColor=' + encodeURIComponent(module),
             type: 'GET',
             success: function (data) {
 
