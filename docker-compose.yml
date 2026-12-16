@@ -7,4 +7,7 @@ services:
     restart: unless-stopped
   rcoexp:
     image: soniaruiz/coexp:r
+    volumes:
+      - ./coexp_api.R:/app/coexp_api.R:ro
+      - /mnt/data/coexp/CoExpToms:/home_2/gsit/RLibrary/CoExpToms:ro
     restart: unless-stopped

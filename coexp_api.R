@@ -1,5 +1,23 @@
+library(CoExpNets)
+library(CoExpROSMAP)
+library(CoExpGTEx)
+library(CoExp10UKBEC)
+library(CoExpGTExV7)
+CoExpROSMAP::initDb(mandatory=T)
+CoExpGTEx::initDb(mandatory=T)
+CoExp10UKBEC::initDb(mandatory=T)
+CoExpGTExV7::initDb(mandatory=T)
+CoExpNABEC::initDb(mandatory=T)
+
+#* @param msg The message to echo
+#* @post /helloworld
+helloworld <- function(msg="",msg2=""){
+  print(paste0("Hi '", msg, "'! '", msg2, "'"))
+}
+
 #' @get /getNetworkCategories
 #' @post /getNetworkCategories
+#' @json
 coexp_api.getNetworkCategories = function(){
   print("getNetworkCategories() requested!")
   getNetworkCategories()
@@ -14,9 +32,9 @@ coexp_api.getAvailableNetworks = function(category){
   getAvailableNetworks(category=category)
 }
 
+
 #' @get /getModulesFromTissue
 #' @post /getModulesFromTissue
-#' @json
 coexp_api.getModulesFromTissue = function (tissue="SNIG",which.one="rnaseq",in.cluster=F){
   print(paste0("getModulesFromTissue() requested! - ", which.one, " - ", tissue, " - ", in.cluster))
   getModulesFromTissue(tissue=tissue,which.one=which.one,in.cluster=in.cluster)
@@ -34,20 +52,19 @@ coexp_api.getGOFromTissue = function(tissue="SNIG",which.one="rnaseq",module=NUL
 
 #' @get /getCellTypeFromTissue
 #' @post /getCellTypeFromTissue
-#' @json
 coexp_api.getCellTypeFromTissue = function (tissue = "SNIG", which.one = "rnaseq", module = NULL){
   print(paste0("getCellTypeFromTissue() requested! - ", which.one, " - ", tissue, " - ", module))
   getCellTypeFromTissue(tissue=tissue,which.one=which.one,module=module)
 }
 
-
 #' @get /getMM
 #' @post /getMM
-#' @json
 coexp_api.getMM = function (tissue = "SNIG", which.one = "rnaseq", module = NULL){
   print(paste0("getMM() requested! - ", which.one, " - ", tissue, " - ", module))
   getMM(which.one=which.one,tissue=tissue, genes=getGenesFromModule(tissue=tissue,which.one=which.one,module=module))
 }
+
+
 
 
 #/************************************************************************************/
@@ -56,30 +73,15 @@ coexp_api.getMM = function (tissue = "SNIG", which.one = "rnaseq", module = NULL
 
 #' @post /getModuleTOMGenes
 #' @json
-coexp_api.getModuleTOMGenes = function(tissue, which.one, module, topgene){
+coexp_api.getModuleTOMGenes = function(tissue, which.one, module){
   print(paste0("getModuleTOMGenes() requested! - ", which.one, " - ", tissue, " - ", module))
-  
-  tom = getModuleTOM(tissue=tissue,
-                     which.one=which.one,
-                     module=module,out.path="/home_2/gsit/RLibrary/CoExpToms/")
 
-  if(is.null(tom) | typeof(tom) == "character") return(tom)
+  tom = getModuleTOM(tissue=tissue, which.one=which.one, module=module,
+                     out.path="/home_2/gsit/RLibrary/CoExpToms/")
+  if(is.null(tom)) return(tom)
 
-  #if(as.integer(ncol(tom)) > 100){
-  #      topgenes = 100 + 1
-  #}
-  print(ncol(tom))
-  #topgenes = min(topgenes,ncol(tom))
-  #print(topgenes)
-
-  adjs = order(apply(tom,2,sum),decreasing=T) #[1:100]
-  tom = tom[adjs,adjs]
-  colnames(tom) = CoExpNets::fromAny2GeneName(colnames(tom))
-  rownames(tom) = colnames(tom)
-  tom = cbind(Gene=rownames(tom),tom)
-
-  print(dim(tom))
-  return(rownames(tom))
+  adjs = order(apply(tom,2,sum),decreasing=T)
+  CoExpNets::fromAny2GeneName(colnames(tom)[adjs])
 }
 
 #' @post /getModuleTOMGraph
@@ -87,32 +89,16 @@ coexp_api.getModuleTOMGenes = function(tissue, which.one, module, topgene){
 coexp_api.getModuleTOMGraph = function(tissue, which.one, module, topgenes){
   print(paste0("getModuleTOMGraph() requested! - ", which.one, " - ", tissue, " - ", module, " - ", topgenes))
 
-  #tom = getModuleTOMGraph(tissue = tissue, which.one = which.one, module = module, out.path="/home_2/gsit/RLibrary/CoExpToms/", topgenes = topgenes)
-  #print(dim(tom))
-  #print("Request finished!")
+  tom = getModuleTOM(tissue=tissue, which.one=which.one, module=module,
+                     out.path="/home_2/gsit/RLibrary/CoExpToms/")
+  if(is.null(tom)) return(tom)
 
-
-  tom = getModuleTOM(tissue=tissue,
-                     which.one=which.one,
-                     module=module,out.path="/home_2/gsit/RLibrary/CoExpToms/")
-
-  if(is.null(tom) | typeof(tom) == "character") return(tom)
-
-  if(as.integer(ncol(tom)) > as.integer(topgenes)){
-	topgenes = as.integer(topgenes) + 1
-  }
-  print(ncol(tom))
-#  topgenes = min(topgenes,ncol(tom))
-  print(topgenes)
-
+  topgenes = min(as.integer(topgenes) + 1, ncol(tom))
   adjs = order(apply(tom,2,sum),decreasing=T)[1:topgenes]
-  tom = tom[adjs,adjs]
+  tom = tom[adjs,adjs,drop=F]
   colnames(tom) = CoExpNets::fromAny2GeneName(colnames(tom))
   rownames(tom) = colnames(tom)
-  tom = cbind(Gene=rownames(tom),tom)
-
-  print(dim(tom))
-  return(tom)
+  cbind(Gene=rownames(tom),tom)
 }
 
 #' @post /reportOnGenes
@@ -123,12 +109,12 @@ coexp_api.reportOnGenes = function(tissue, genes, silent = F, which.one = "signe
   if(grepl(", ", genes)){
         genes <- unlist(strsplit(genes, split=", ")[[1]])
   }else if(grepl(",", genes)){
-  	genes <- unlist(strsplit(genes, split=",")[[1]])
+        genes <- unlist(strsplit(genes, split=",")[[1]])
   }else if(grepl(" ", genes)){
         genes <- unlist(strsplit(genes, split=" ")[[1]])
   }
   else
-	genes <- c(genes)
+        genes <- c(genes)
   print(genes)
 
   reportOnGenes(tissue = tissue, genes = genes, silent = silent, which.one = which.one, alt.probes = alt.probes, ens.correction = ens.correction, gwases = gwases)
