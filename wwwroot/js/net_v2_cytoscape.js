@@ -353,7 +353,7 @@ APIPlot.prototype.netPlot = function (data_network_raw) {
                 if (data.indexOf("Problems") == -1) {
 
                     $("body").addClass("loading");
-                    data = JSON.parse(data);
+                    data = escapeData(JSON.parse(data));
                     //console.log(data)
                     //let finalOntologyString = null;
 
