@@ -1,30 +1,24 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
+﻿using System.Threading;
+using CoExp_Web.Adapters;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
-namespace CoExp_Web
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddControllersWithViews();
+// HttpAdapter applies its own timeout to each request
+builder.Services.AddHttpClient<HttpAdapter>(client => client.Timeout = Timeout.InfiniteTimeSpan);
+
+var app = builder.Build();
+
+if (app.Environment.IsProduction())
 {
-    public class Program
-    {
-        public static void Main(string[] args)
-        {
-            CreateWebHostBuilder(args).
-                UseIIS()
-                //Change here the environment. Possible values: "Production", "Development", "Private", "Docker"
-                .UseEnvironment("Production")
-                .Build()
-                .Run();
-        }
-
-        public static IWebHostBuilder CreateWebHostBuilder(string[] args) =>
-            WebHost.CreateDefaultBuilder(args)
-                .UseKestrel()
-                .UseStartup<Startup>();
-    }
+    app.UsePathBase("/coexp");
+    app.UseHttpsRedirection();
 }
+
+app.UseExceptionHandler("/Run/Error");
+app.UseStaticFiles();
+app.UseRouting();
+app.MapControllerRoute("default", "{controller=Run}/{action=Index}/{id?}");
+app.Run();

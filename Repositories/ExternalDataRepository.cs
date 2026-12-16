@@ -18,48 +18,48 @@ namespace CoExp_Web.Repositories
         /// <summary>
         /// Constructor. Here we initialize class properties with a default value.
         /// </summary>
-        public ExternalDataRepository()
+        public ExternalDataRepository(HttpAdapter adapter)
         {
-            _adapter = new HttpAdapter();
+            _adapter = adapter;
         }
 
-        public string GetInfoFromQuickGO(string goTerm)
+        public async Task<string> GetInfoFromQuickGO(string goTerm)
         {
-            
+
             var url = "https://www.ebi.ac.uk/QuickGO/services/ontology/go/terms/" + goTerm;
             //Make the request
-            var response = _adapter.GETHttpRequestJSON(url);
+            var response = await _adapter.GETHttpRequestJSON(url);
 
             //Return the response
             return response;
         }
 
-        public string GetInfoFromREACTOME(string reacTerm)
+        public async Task<string> GetInfoFromREACTOME(string reacTerm)
         {
 
             var url = "https://reactome.org/ContentService/data/query/" + reacTerm;
             //Make the request
-            var response = _adapter.GETHttpRequestJSON(url);
+            var response = await _adapter.GETHttpRequestJSON(url);
 
             //Return the response
             return response;
         }
-        public string GetInfoFromKEGG(string keggTerm)
+        public async Task<string> GetInfoFromKEGG(string keggTerm)
         {
 
             var url = "http://togows.org/entry/kegg-pathway/map" + keggTerm + ".json";
             //Make the request
-            var response = _adapter.GETHttpRequestJSON(url);
+            var response = await _adapter.GETHttpRequestJSON(url);
 
             //Return the response
             return response;
         }
-        public string GetInfoFromGeneNetwork(string gene)
+        public async Task<string> GetInfoFromGeneNetwork(string gene)
         {
 
             var url = "https://www.genenetwork.nl/api/v1/gene/" + gene;
             //Make the request
-            var response = _adapter.GETHttpRequestJSON(url);
+            var response = await _adapter.GETHttpRequestJSON(url);
 
             //Return the response
             return response;

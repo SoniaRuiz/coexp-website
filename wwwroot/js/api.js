@@ -10,7 +10,7 @@ let API = function () {
     /// API namespace constructor
     /// </summary>
     this.SVGData = "";
-    
+
 };
 
 
@@ -19,13 +19,13 @@ let API = function () {
  * @param {number} view View to be initialised.
  */
 API.prototype.menuInit = function (view) {
-    
-    if (view == 1) { 
+
+    if (view == 1) {
         /*
          * This is the view for 'Network Catalogue' tab
          * */
         $('#menu').show();
-        $('#empty-initial-results').css("visibility","visible");
+        $('#empty-initial-results').css("visibility", "visible");
         //$('#empty-initial-results').show();
         //Disable 'send' button
         $('#send_button').prop("disabled", true);
@@ -78,10 +78,10 @@ API.prototype.menuInit = function (view) {
             .selectpicker('refresh');
         //$('#send_button').prop("disabled", true);
 
-        
+
 
         //Force 'send' button's click event
-        API.prototype.sendButtonFunction(view, moduleColor);  
+        API.prototype.sendButtonFunction(view, moduleColor);
 
         //Hide/show different elements from the menu
         $("div.navbar-collapse").children("ul").remove();
@@ -100,18 +100,18 @@ API.prototype.menuInit = function (view) {
          * */
 
         //Fill the tree-menu
-        API.prototype.getTreeMenuData(); 
-        
+        API.prototype.getTreeMenuData();
+
     }
     else if (view == 4) {
-        
+
         /*
          * This is the view for 'Plot' tab
          * */
         $('#category_dropdown').empty();
         //At the beginning, we fill the select
         API.prototype.getNetworkCategories();
-       
+
         //Disable second select
         $('#network_dropdown')
             .prop('disabled', true);
@@ -125,7 +125,7 @@ API.prototype.menuInit = function (view) {
             .prop('disabled', true);
 
         //Buttons
-       // $('#send_button').prop("disabled", true);
+        // $('#send_button').prop("disabled", true);
         //$('#save_plot').prop("disabled", true);
         //$('#save_data').prop("disabled", true);
     }
@@ -148,14 +148,14 @@ API.prototype.menuInit = function (view) {
 
         //Disable 'Send' button
         $('#send_button').prop("disabled", true);
-               
+
         if (view == 1) {
             //Clear and disable 'view_selection'
             $('#view_selection')
                 .selectpicker('deselectAll')
                 .prop('disabled', true)
                 .selectpicker('refresh');
-            
+
         }
         else if (view == 2) {
             $('#genes').val('');
@@ -209,7 +209,7 @@ API.prototype.menuInit = function (view) {
                 .children()
                 .remove();
             $('#gene_dropdown')
-                .prop('disabled', true)        
+                .prop('disabled', true)
 
             //$('#send_button').prop("disabled", true);
         }
@@ -223,7 +223,7 @@ API.prototype.menuInit = function (view) {
                 .prop('disabled', true)
 
             $('#send_button').prop("disabled", true);
-            
+
             //Fill the genes
             API.prototype.getModuleTOMGenes($('#category_dropdown').val(), $('#network_dropdown').val(), this.value);
 
@@ -234,7 +234,7 @@ API.prototype.menuInit = function (view) {
     });
 
     $('#gene_dropdown').on('change', function () {
-        if (view == 4) {          
+        if (view == 4) {
             $('#send_button')
                 .prop("disabled", false);
         }
@@ -246,7 +246,7 @@ API.prototype.menuInit = function (view) {
         $('#send_button')
             .prop("disabled", false);
 
-        
+
     });
 
     //When the user press the 'Send' button:
@@ -268,7 +268,7 @@ API.prototype.menuInit = function (view) {
         }
         else {
             // Open this row
-            API.prototype.hideRowsGOFromTissue(row.data(), tr, row);                  
+            API.prototype.hideRowsGOFromTissue(row.data(), tr, row);
         }
     });
     $('#globalReportOnGenes_table, #globalSummariseReportOnGenes_table, #reportOnGenes_table, #summariseClustering_table').on('click', 'td.details-control', function () {
@@ -287,7 +287,7 @@ API.prototype.menuInit = function (view) {
         }
     });
 
-    
+
 }
 
 /**
@@ -301,7 +301,7 @@ API.prototype.getNetworkCategories = function (category) {
     }
     if (category != null) {
         //This option will be executed only when requesting from 'Gen set annotation' tab
-        const option = '<option value="' + category + '" selected>' + category + '</option>';
+        const option = $('<option>', { value: category, text: category, selected: true });
         $('#category_dropdown')
             .append(option)
             .selectpicker('refresh');
@@ -317,7 +317,7 @@ API.prototype.getNetworkCategories = function (category) {
                     $("#error").append("<p>Problems during data retrieval.</p>");
                     $("#error").show();
                     $("#empty-initial-results").hide()
-                    
+
                 }
                 else if (data == "{}") {
                     $("#error").children("p").remove();
@@ -362,7 +362,7 @@ API.prototype.getAvailableNetworks = function (category, network) {
     }
     if (network != null) {
         //This option will be executed only when requesting from 'Gen set annotation' tab
-        const net_option = '<option value="' + network + '" selected>' + network + '</option>';
+        const net_option = $('<option>', { value: network, text: network, selected: true });
         $('#network_dropdown')
             .append(net_option)
             .selectpicker('refresh');
@@ -402,7 +402,7 @@ API.prototype.getAvailableNetworks = function (category, network) {
                         .prop("disabled", false)
                         .selectpicker('refresh');
 
-                    
+
                 }
             },
             error: function (data) {
@@ -441,12 +441,12 @@ API.prototype.getAvailableModules = function (category, network) {
                     $("#error").hide();
                     //console.log(data);
                     data = JSON.parse(data).sort();
-                   
+
                     for (let i = 0; i < data.length; i++) {
                         const net_option = '<option value="' + data[i] + '">' + data[i] + '</option>';
                         $('#module_dropdown')
                             .append(net_option);
-                            //.selectpicker('refresh');
+                        //.selectpicker('refresh');
                     }
 
                     $('#module_dropdown')
@@ -556,7 +556,7 @@ API.prototype.getTreeMenuData = function () {
                 });
                 //Expand and mark the first option of the tree-menu
                 $("ul.show").removeClass("show");//.find("ul.show").addClass("show");
-                
+
                 $("ul.sim-tree > li[data-id = '0'] > ul").addClass("show");
                 $("li[data-id = '3'] > ul").addClass("show");
                 $("li[data-id = '3']").find("li[data-id = '106']").find("i.sim-tree-checkbox").first().addClass("checked");
@@ -587,7 +587,7 @@ API.prototype.sendButtonFunction = function (view, moduleColor) {
     if (moduleColor === undefined) {
         moduleColor = null;
     }
-        
+
     $("body").addClass("loading");
 
     if (view == 1 || view == 11) {
@@ -633,7 +633,7 @@ API.prototype.sendButtonFunction = function (view, moduleColor) {
                 $("#empty-initial-results").hide();
 
                 $('.nav-tabs a[href="#tab2"]').tab('show');
-              
+
 
                 $('.nav-tabs a[href="#tab1"]').tab().hide();
             }
@@ -692,7 +692,7 @@ API.prototype.sendButtonFunction = function (view, moduleColor) {
                     $('#globalSummariseReportOnGenes_table').DataTable().destroy();
                 }
             }
-            
+
             //ERROR CHECK
             if (($('#genes').val()).indexOf('"') > -1) {
                 alert("Please, introduce your non-quoted genes using one of the following formats:\nComma-separated: GENE1,GENE2\nSpace-separated: GENE1 GENE2\nComma and space sparated: GENE1, GENE2");
@@ -782,12 +782,12 @@ API.prototype.getGOFromTissue = function (category, tissue, moduleColor) {
     if (moduleColor === undefined) {
         moduleColor = null;
     }
-        
+
     $.ajax({
         url: '/' + environment + '/API/GetGOFromTissue?Category=' + category + '&Network=' + tissue,
         type: 'GET',
         success: function (data) {
-            
+
             if (data.indexOf("Problems") >= 0) {
                 $("#error").children("p").remove();
                 //$("#error").append("<p>" + data + "</p>");
@@ -831,7 +831,7 @@ API.prototype.getGOFromTissue = function (category, tissue, moduleColor) {
                             render: function (data, type, row, meta) {
                                 if (type === 'display' && $("#ModuleColor").val() === "") {
                                     data = '<a href="javascript:API.prototype.searchByModuleColor(\'' + data + '\',\'' + $('#category_dropdown').val() + '\',\'' + $('#network_dropdown').val() + '\');" title="Find out more ...">' + data + '</a>';
-                                } 
+                                }
                                 return data;
                             }
                         },
@@ -886,8 +886,8 @@ API.prototype.getGOFromTissue = function (category, tissue, moduleColor) {
             $("#empty-initial-results").hide();
             $("#tabs").show();
             $("body").removeClass("loading");
-            
-            
+
+
         },
         error: function (data) {
             //If an error occurs:
@@ -1022,7 +1022,7 @@ API.prototype.getCellTypeFromTissue = function (category, tissue, moduleColor) {
                         buttons: ['copy', 'print',
                             {
                                 extend: 'excel',
-                                title: 'CoExp_' + $("#category_dropdown").val() + "_" + $("#network_dropdown").val() + "_CellTypeReport" 
+                                title: 'CoExp_' + $("#category_dropdown").val() + "_" + $("#network_dropdown").val() + "_CellTypeReport"
                             }
                         ],
                         drawCallback: function () {
@@ -1048,11 +1048,11 @@ API.prototype.getCellTypeFromTissue = function (category, tissue, moduleColor) {
                 $("#cellType_divError").hide();
                 //$('#cellType_table').DataTable().draw();
             }
-            
+
             $("#empty-initial-results").hide();
             $("#tabs").show();
 
-            
+
             if ($('#view_selection').val().length == 1) {
                 $("body").removeClass("loading");
             }
@@ -1060,7 +1060,7 @@ API.prototype.getCellTypeFromTissue = function (category, tissue, moduleColor) {
         error: function (data) {
             //If an error occurs:
             console.log(data);
-            
+
         }
     });
 }
@@ -1083,7 +1083,7 @@ API.prototype.reportOnGenesMultipleTissue = function (data, genes) {
             dataType: 'json',
             contentType: 'application/json',
             success: function (data) {
-                
+
                 if (data.indexOf("Problems") >= 0) {
                     $("#error").children("p").remove();
                     //$("#error").append("<p>" + data + "</p>");
@@ -1505,7 +1505,7 @@ API.prototype.globalReportOnGenes = function (data, genes) {
                     }
                 }
 
-                
+
 
             },
             error: function (data) {
@@ -1533,7 +1533,7 @@ API.prototype.searchByModuleColor = function (moduleColor, category, network) {
      * */
     window.open(URL = "/" + environment + "/Run/Catalogue?category=" + category +
         "&network=" + network + "&modulecolor=" + moduleColor, name = '_blank');
-        /*toolbar = 0, scrollbars = 1, statusbar = 0, menubar = 0, resizable = 0, height = 500, width = 1200');*/
+    /*toolbar = 0, scrollbars = 1, statusbar = 0, menubar = 0, resizable = 0, height = 500, width = 1200');*/
 }
 
 /**
@@ -1742,7 +1742,7 @@ API.prototype.hideRowsReportOnGenes = function (d, tr, row, id) {/* Formatting f
         row.child(table).show();
         tr.addClass('shown');
         $("[data-placement='bottom']").popover();
-    }  catch (err) {
+    } catch (err) {
         $("body").removeClass("loading");
     }
 }
@@ -1752,7 +1752,7 @@ API.prototype.hideRowsReportOnGenes = function (d, tr, row, id) {/* Formatting f
  * @param {string} term Gene name.
  */
 API.prototype.getCardData = function (term) {
-            
+
     let url = '/' + environment + '/API/GetInfoFromQuickGO';
 
     $.ajax({
@@ -1772,7 +1772,7 @@ API.prototype.getCardData = function (term) {
                 const goTerm = (this.data).split("%3A")[1];
                 $("a[id*='" + goTerm + "']").attr("data-content", goInfo);
 
-   
+
                 var popover = $("a[id*='" + goTerm + "']").data('bs.popover');
                 popover.setContent();
                 popover.$tip.addClass(popover.options.placement);
@@ -1784,14 +1784,14 @@ API.prototype.getCardData = function (term) {
         }
     });
 
-    
+
 }
 
 /**
  * Function to generate the graph within the 'Plot' tab. 
  */
 API.prototype.generateGraph = function () {
-    
+
     // Clean older graphs
     $("#network_plot").html('');
     const category = $('#category_dropdown').find(":selected").val();
@@ -1799,9 +1799,9 @@ API.prototype.generateGraph = function () {
     const network = $('#network_dropdown').find(":selected").val();
     // Get module value
     const moduleColor = $('#module_dropdown').find(":selected").val();
-    
+
     let gene = $('#gene_dropdown').val()[$('#gene_dropdown').val().length - 1]//$('#gene_dropdown').find(":selected").val();
-    
+
     //const url_network_plot = '/' + environment + '/API/PostGetModuleTOMGraph?moduleColor=' + moduleColor + '&network=' + network + '&top=' + top;
     try {
         $("body").addClass("loading");
@@ -1832,19 +1832,19 @@ API.prototype.generateGraph = function () {
                 //    $("body").removeClass("loading");
                 //}
                 else {
-                    
+
                     //Update global variable with the JSON data. Necessary to download the xlsx file.
                     data = JSON.parse(data);
                     //console.log(data);
 
-                    
+
                     APIPlot.prototype.netPlot(data);
-                    
+
                     $("#slider-range-threshold").prop('disabled', false);
                     //$("#threshold_network").prop('disabled', false);
                     $("#hide_nodes").prop('disabled', false);
                     $("body").removeClass("loading");
-                    
+
                 }
             },
             error: function (data) {
@@ -1862,7 +1862,7 @@ API.prototype.generateGraph = function () {
 
 
 API.prototype.getMM = function (network, category, module) {
-       
+
     if (category === undefined || network === undefined || module === undefined) {
         alert("No data received.")
     }
@@ -1897,7 +1897,7 @@ API.prototype.getMM = function (network, category, module) {
                 });
 
 
-            /* File Name */
+                /* File Name */
                 var dt = new Date();
                 var time = dt.getDay() + "-" + dt.getMonth() + "-" + dt.getFullYear();
                 var filename = category + "_" + network + "_" + module + "_" + time + ".xlsx";
@@ -1999,12 +1999,12 @@ API.prototype.genesNotFoundAction = function (value) {
         $("#globalReportOnGenes_div").show();
         $('#empty-initial-results').hide();
         $("#error").hide();
-        
-        
+
+
     }
     else {
         $("#empty-initial-results").show();
     }
 
-    $("#genes_not_found").modal("hide"); 
+    $("#genes_not_found").modal("hide");
 }

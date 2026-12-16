@@ -1,12 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Net;
+using System.Net.Http;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
-using System.Web;
 
 namespace CoExp_Web.Adapters
 {
@@ -15,44 +12,24 @@ namespace CoExp_Web.Adapters
     /// </summary>
     public class HttpAdapter
     {
+        private static readonly TimeSpan GetTimeout = TimeSpan.FromMilliseconds(1500000);
+        private static readonly TimeSpan PostTimeout = TimeSpan.FromMilliseconds(2000000);
+
+        private readonly HttpClient _client;
+
+        public HttpAdapter(HttpClient client)
+        {
+            _client = client;
+        }
+
         /// <summary>
         /// Method to make a GET http request and have a JSON as response
         /// </summary>
         /// <param name="url">URL where we want to make the request</param>
         /// <returns>Response (in JSON format) received from the URL</returns>
-        public string GETHttpRequestJSON(string url)
+        public Task<string> GETHttpRequestJSON(string url)
         {
-            try
-            {
-                var request = WebRequest.Create(url);
-
-                string data = null;
-                request.Timeout = 1500000;
-                request.ContentType = "application/json; charset=utf-8";
-                //request.Headers["Access-Control-Allow-Origin"] = "*";
-                //request.Headers["Access-Control-Allow-Headers"] = "Content-Type";
-                //request.Headers["Access-Control-Allow-Methods"] = "GET,POST,PUT,DELETE,OPTIONS";
-                //request.Headers["Access-Control-Allow-Credentials"] = "true";
-                //request.Headers[HttpRequestHeader.Allow] = "*";
-                //request.Headers[HttpRequestHeader.Authorization] = "*";
-  
-
-
-                //Make the request
-                var response = (HttpWebResponse)request.GetResponse();
-                //Read the response
-                using (var sr = new StreamReader(response.GetResponseStream()))
-                {
-                    data = sr.ReadToEnd();
-                }
-                //Return data
-                return data;
-            }
-            catch (Exception e)
-            {
-                string message = "Problems with web service connection. Please try again. " + e.Message;
-                return message;
-            }
+            return SendAsync(HttpMethod.Get, url, null, GetTimeout);
         }
 
         /// <summary>
@@ -61,45 +38,31 @@ namespace CoExp_Web.Adapters
         /// <param name="url">URL where we want to make the request</param>
         /// <param name="postData">parameters to send in the request body</param>
         /// <returns>Response (in JSON format) received from the URL</returns>
-        public string POSTHttpRequestJSON(string url, string postData = null)
+        public Task<string> POSTHttpRequestJSON(string url, string postData = null)
+        {
+            return SendAsync(HttpMethod.Post, url, postData, PostTimeout);
+        }
+
+        private async Task<string> SendAsync(HttpMethod method, string url, string postData, TimeSpan timeout)
         {
             try
             {
-                HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
-                
-                request.Timeout = 2000000;
-                request.Method = "POST";
-                request.ContentType = "application/json; charset=utf-8";
-
-
-                //request.Headers["Access-Control-Allow-Origin"] = "*";
-                //request.Headers["Access-Control-Allow-Headers"] = "Content-Type";
-                //request.Headers["Access-Control-Allow-Methods"] = "GET,POST,PUT,DELETE,OPTIONS";
-                //request.Headers["Access-Control-Allow-Credentials"] = "true";
-                //request.Headers[HttpRequestHeader.Allow] = "*";
-                //request.Headers[HttpRequestHeader.Authorization] = "*";
-
-
+                using var cancellation = new CancellationTokenSource(timeout);
+                using var request = new HttpRequestMessage(method, url);
 
                 if (postData != null)
                 {
-                    using(var streamWriter = new StreamWriter(request.GetRequestStream()))
-                    {
-                        Debug.Write(postData);
-                        streamWriter.Write(postData);
-                        streamWriter.Flush();
-                        streamWriter.Close();
-                    }
+                    Debug.Write(postData);
+                    request.Content = new StringContent(postData, Encoding.UTF8, "application/json");
                 }
-                var response = (HttpWebResponse)request.GetResponse();
-                string responseString = new StreamReader(response.GetResponseStream()).ReadToEnd();
-                //Return data
-                return responseString;
+
+                using var response = await _client.SendAsync(request, cancellation.Token);
+                response.EnsureSuccessStatusCode();
+                return await response.Content.ReadAsStringAsync(cancellation.Token);
             }
             catch (Exception e)
             {
-                string message = "Problems with web service connection. Please try again. " + e.Message;
-                return message;
+                return "Problems with web service connection. Please try again. " + e.Message;
             }
         }
     }

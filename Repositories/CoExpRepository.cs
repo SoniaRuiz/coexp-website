@@ -22,7 +22,7 @@ namespace CoExp_Web.Repositories
     /// </summary>
     public class CoExpRepository
     {
-       
+
         /// <summary>
         /// Property to manage the http connection
         /// </summary>
@@ -57,17 +57,17 @@ namespace CoExp_Web.Repositories
         /// <summary>
         /// Constructor. Here, we initialize all class' properties using default values.
         /// </summary>
-        public CoExpRepository(IHostingEnvironment hostingEnvironment)
+        public CoExpRepository(IWebHostEnvironment hostingEnvironment, HttpAdapter adapter)
         {
-            _adapter = new HttpAdapter();
+            _adapter = adapter;
             ProductionEnv = "https://rytenlab.com/rytenlab_api/Coexp/";
             TestEnv = "https://rytenlab.com/api_test/";
             PrivateEnv = "https://rytenlab.com/api_private/";
             DockerEnv = "http://rcoexp:8800/";
             PostData = null;
-           
 
-            if(hostingEnvironment.EnvironmentName == "Production")
+
+            if (hostingEnvironment.EnvironmentName == "Production")
             {
                 coexpURL = ProductionEnv;
             }
@@ -85,23 +85,23 @@ namespace CoExp_Web.Repositories
             }
 
         }
-        
+
         /// <summary>
         /// Method to obtain data from 'getNetworkCategories' API method. This method makes a GET request.
         /// </summary>
         /// <param name="coexpdata">Data to be sent to 'getNetworkCategories' CoExp API method</param>
         /// <returns>Response received from 'getNetworkCategories' CoExp API method</returns>
-        public string GetNetworkCategories()
+        public async Task<string> GetNetworkCategories()
         {
             string response;
             //Set the URL with parameters. This URL will allow us to establish a communication with
             //CoExp R application API (published using Plumber R package)
-            if(coexpURL == ProductionEnv)
+            if (coexpURL == ProductionEnv)
                 coexpURL += "GetNetworkCategories";
             else
                 coexpURL += "getNetworkCategories";
             //Make the request
-            response = _adapter.GETHttpRequestJSON(coexpURL);
+            response = await _adapter.GETHttpRequestJSON(coexpURL);
 
             //Return the response
             return response;
@@ -112,7 +112,7 @@ namespace CoExp_Web.Repositories
         /// </summary>
         /// <param name="coexpdata">Data to be sent to 'getAvailableNetworks' CoExp API method</param>
         /// <returns>Response received from 'getAvailableNetworks' CoExp API method</returns>
-        public string GetAvailableNetworks(CoexpParams coexpdata)
+        public async Task<string> GetAvailableNetworks(CoexpParams coexpdata)
         {
             //Set the URL with parameters. This URL will allow us to establish a communication with
             //CoExp R application API (published using Plumber R package)
@@ -124,13 +124,13 @@ namespace CoExp_Web.Repositories
             PostData = "{\"category\":\"" + coexpdata.Category + "\"}";
 
             //Make the request
-            var finalResponse = _adapter.POSTHttpRequestJSON(coexpURL, PostData);
+            var finalResponse = await _adapter.POSTHttpRequestJSON(coexpURL, PostData);
 
             //Return the response
             return finalResponse;
         }
 
-        public string GetAvailableModules(CoexpParams coexpdata)
+        public async Task<string> GetAvailableModules(CoexpParams coexpdata)
         {
             //Set the URL with parameters. This URL will allow us to establish a communication with
             //CoExp R application API (published using Plumber R package)
@@ -148,13 +148,13 @@ namespace CoExp_Web.Repositories
             }
 
             //Make the request
-            var finalResponse = _adapter.POSTHttpRequestJSON(coexpURL, PostData);
+            var finalResponse = await _adapter.POSTHttpRequestJSON(coexpURL, PostData);
 
             //Return the response
             return finalResponse;
-        }  
+        }
 
-        public string GetMM(CoexpParams coexpdata)
+        public async Task<string> GetMM(CoexpParams coexpdata)
         {
             //Set the URL with parameters. This URL will allow us to establish a communication with
             //CoExp R application API (published using Plumber R package)
@@ -174,7 +174,7 @@ namespace CoExp_Web.Repositories
             }
 
             //Make the request
-            var finalResponse = _adapter.POSTHttpRequestJSON(coexpURL, PostData);
+            var finalResponse = await _adapter.POSTHttpRequestJSON(coexpURL, PostData);
 
             //Return the response
             return finalResponse;
@@ -196,7 +196,7 @@ namespace CoExp_Web.Repositories
         /// </summary>
         /// <param name="coexpdata">Data to be sent to 'getGOFromTissue' CoExp API method</param>
         /// <returns>Response received from 'getGOFromTissue' CoExp API method</returns>
-        public string GetGOFromTissue(CoexpParams coexpdata)
+        public async Task<string> GetGOFromTissue(CoexpParams coexpdata)
         {
             //Set the URL with parameters. This URL will allow us to establish a communication with
             //CoExp R application API (published using Plumber R package)
@@ -211,10 +211,10 @@ namespace CoExp_Web.Repositories
                 coexpURL += "getGOFromTissue";
                 PostData = "{\"tissue\":\"" + coexpdata.Network +
                 "\",\"which.one\":\"" + coexpdata.Category + "\"}";
-            }     
+            }
 
             //Make the request
-            var finalResponse = _adapter.POSTHttpRequestJSON(coexpURL, PostData);
+            var finalResponse = await _adapter.POSTHttpRequestJSON(coexpURL, PostData);
 
             //Return the response
             return finalResponse;
@@ -225,7 +225,7 @@ namespace CoExp_Web.Repositories
         /// </summary>
         /// <param name="coexpdata">Data to be sent to 'getCellTypeFromTissue' CoExp API method</param>
         /// <returns>Response received from 'getCellTypeFromTissue' CoExp API method</returns>
-        public string GetCellTypeFromTissue(CoexpParams coexpdata)
+        public async Task<string> GetCellTypeFromTissue(CoexpParams coexpdata)
         {
             //Set the URL with parameters. This URL will allow us to establish a communication with
             //CoExp R application API (published using Plumber R package)
@@ -243,7 +243,7 @@ namespace CoExp_Web.Repositories
             }
 
             //Make the request
-            var finalResponse = _adapter.POSTHttpRequestJSON(coexpURL, PostData);
+            var finalResponse = await _adapter.POSTHttpRequestJSON(coexpURL, PostData);
 
             //Return the response
             return finalResponse;
@@ -254,7 +254,7 @@ namespace CoExp_Web.Repositories
         /********************* POST METHODS ***************************/
         /**************************************************************/
 
-        public string ReportOnGenesMultipleTissue(CoexpParams coexpdata)
+        public async Task<string> ReportOnGenesMultipleTissue(CoexpParams coexpdata)
         {
 
             //Set the URL with parameters. This URL will allow us to establish a communication with
@@ -268,7 +268,7 @@ namespace CoExp_Web.Repositories
 
             foreach (var category in categories)
             {
-                if(category != String.Empty)
+                if (category != String.Empty)
                 {
                     var categoryData = category.Split("|");
                     var categoryLabel = categoryData[0];
@@ -278,27 +278,29 @@ namespace CoExp_Web.Repositories
                     else
                         networks = categoryData[1];
 
-                    if(networks.Contains("**"))
+                    if (networks.Contains("**"))
                         networks = networks.Remove(networks.Length - 2);
 
 
+                    // Build the URL afresh for each category; coexpURL keeps the base address
+                    string requestUrl;
                     if (coexpURL == ProductionEnv)
                     {
-                        coexpURL += "ReportOnGenesMultipleTissue";
+                        requestUrl = coexpURL + "ReportOnGenesMultipleTissue";
                         PostData = "{\"networks\":\"" + networks + "\",\"category\":\"" + categoryLabel + "\",\"genes\":\"" + coexpdata.Genes + "\"}";
                     }
                     else
                     {
-                        coexpURL += "reportOnGenesMultipleTissue";
+                        requestUrl = coexpURL + "reportOnGenesMultipleTissue";
                         PostData = "{\"tissues\":\"" + networks + "\",\"which.one\":\"" + categoryLabel + "\",\"genes\":\"" + coexpdata.Genes + "\"}";
                     }
 
                     //Make the request
-                    localResponse = _adapter.POSTHttpRequestJSON(coexpURL, PostData);
-                                     
-                    if (!localResponse.Contains("error"))
+                    localResponse = await _adapter.POSTHttpRequestJSON(requestUrl, PostData);
+
+                    if (!localResponse.StartsWith("Problems") && !localResponse.Contains("error"))
                     {
-                        JObject item = JObject.Parse(localResponse);                     
+                        JObject item = JObject.Parse(localResponse);
                         responses.Add((JArray)item.SelectToken("report"));
                     }
                     else
@@ -313,21 +315,21 @@ namespace CoExp_Web.Repositories
             {
                 foreach (JArray response in responses)
                 {
-                    foreach(var e in response)
+                    foreach (var e in response)
                     {
                         finalJSONresponse.Add(e);
                     }
-                    
+
                 }
 
                 return finalJSONresponse.ToString();
             }
             else
-            //Return the response
-            return finalResponse;
+                //Return the response
+                return finalResponse;
         }
 
-        public string GlobalReportOnGenes(CoexpParams coexpdata)
+        public async Task<string> GlobalReportOnGenes(CoexpParams coexpdata)
         {
             //Declare initial variables
             string categoriesLabel = string.Empty;
@@ -342,7 +344,7 @@ namespace CoExp_Web.Repositories
             coexpdata.MultipleSelectionData = coexpdata.MultipleSelectionData.Replace("}", "");
 
             var categories = (coexpdata.MultipleSelectionData).Split("**");
-            
+
             foreach (var category in categories)
             {
                 if (category != String.Empty)
@@ -372,7 +374,7 @@ namespace CoExp_Web.Repositories
                     }
                     if (localNetworks.Split(",").Length > 1)
                     {
-                        for(var i = 0; i< localNetworks.Split(",").Length-1; i++)
+                        for (var i = 0; i < localNetworks.Split(",").Length - 1; i++)
                         {
                             categoriesLabel = categoriesLabel + "," + localCategory;
                         }
@@ -391,15 +393,15 @@ namespace CoExp_Web.Repositories
                 coexpURL += "globalReportOnGenes";
                 PostData = "{\"categories\":\"" + categoriesLabel + "\",\"tissues\":\"" + networks + "\",\"genes\":\"" + coexpdata.Genes + "\"}";
             }
-            
+
             //Make the request
-            finalResponse = _adapter.POSTHttpRequestJSON(coexpURL, PostData);
-            
+            finalResponse = await _adapter.POSTHttpRequestJSON(coexpURL, PostData);
+
             return finalResponse;
         }
 
-        
-        public string GetModuleTOMGraph(CoexpParams coexpdata)
+
+        public async Task<string> GetModuleTOMGraph(CoexpParams coexpdata)
         {
             if (coexpURL == ProductionEnv)
             {
@@ -415,15 +417,15 @@ namespace CoExp_Web.Repositories
                 "\",\"which.one\":\"" + coexpdata.Category +
                 "\",\"module\":\"" + coexpdata.ModuleColor + "\",\"topgenes\":\"" + coexpdata.TopGenes + "\"}";
             }
-            
+
             //Make the request
-            var finalResponse = _adapter.POSTHttpRequestJSON(coexpURL, PostData);
-            
+            var finalResponse = await _adapter.POSTHttpRequestJSON(coexpURL, PostData);
+
             return finalResponse.ToString();
         }
 
 
-        public string GetModuleTOMGenes(CoexpParams coexpdata)
+        public async Task<string> GetModuleTOMGenes(CoexpParams coexpdata)
         {
             //Set the URL with parameters. This URL will allow us to establish a communication with
             //CoExp R application API (published using Plumber R package)
@@ -444,7 +446,7 @@ namespace CoExp_Web.Repositories
             }
 
             //Make the request
-            var finalResponse = _adapter.POSTHttpRequestJSON(coexpURL, PostData);
+            var finalResponse = await _adapter.POSTHttpRequestJSON(coexpURL, PostData);
 
             //Return the response
             return finalResponse;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using CoExp_Web.Adapters;
 using CoExp_Web.Models;
 //using CoExp_Web.Models.Email;
 using CoExp_Web.Repositories;
@@ -21,17 +22,19 @@ namespace CoExp_Web.Controllers
     /// <summary>
     /// API controller (does not return a view) to obtain information from different web services
     /// </summary>
-    
+
     [Route("[controller]")]
     [ApiController]
     public class APIController : ControllerBase
     {
-        private readonly IHostingEnvironment _hostingEnvironment;
+        private readonly IWebHostEnvironment _hostingEnvironment;
+        private readonly HttpAdapter _adapter;
         //private readonly IEmailConfiguration _emailConfiguration;
 
-        public APIController(IHostingEnvironment hostingEnvironment)//,IEmailConfiguration emailConfiguration)
+        public APIController(IWebHostEnvironment hostingEnvironment, HttpAdapter adapter)//,IEmailConfiguration emailConfiguration)
         {
             _hostingEnvironment = hostingEnvironment;
+            _adapter = adapter;
             //_emailConfiguration = emailConfiguration;
         }
         /****************************************************************************/
@@ -50,51 +53,51 @@ namespace CoExp_Web.Controllers
 
         [HttpGet]
         [Route("GetNetworkCategories")]
-        public string GetNetworkCategories()
+        public async Task<string> GetNetworkCategories()
         {
             //getNetworkCategories()
-            CoExpRepository repository = new CoExpRepository(_hostingEnvironment);
-            string response = repository.GetNetworkCategories();
+            CoExpRepository repository = new CoExpRepository(_hostingEnvironment, _adapter);
+            string response = await repository.GetNetworkCategories();
             return response;
         }
 
         [HttpGet]
         [Route("GetAvailableNetworks")]
-        public string GetAvailableNetworks([FromQuery] CoexpParams coexpdata)
+        public async Task<string> GetAvailableNetworks([FromQuery] CoexpParams coexpdata)
         {
-            CoExpRepository repository = new CoExpRepository(_hostingEnvironment);
-            string response = repository.GetAvailableNetworks(coexpdata);
+            CoExpRepository repository = new CoExpRepository(_hostingEnvironment, _adapter);
+            string response = await repository.GetAvailableNetworks(coexpdata);
             return response;
         }
 
         [HttpGet]
         [Route("GetAvailableModules")]
-        public string GetAvailableModules([FromQuery] CoexpParams coexpdata)
+        public async Task<string> GetAvailableModules([FromQuery] CoexpParams coexpdata)
         {
-            CoExpRepository repository = new CoExpRepository(_hostingEnvironment);
-            string response = repository.GetAvailableModules(coexpdata);
+            CoExpRepository repository = new CoExpRepository(_hostingEnvironment, _adapter);
+            string response = await repository.GetAvailableModules(coexpdata);
             return response;
         }
 
         [HttpGet]
         [Route("GetModuleTOMGenes")]
-        public string GetModuleTOMGenes([FromQuery] CoexpParams coexpdata)
+        public async Task<string> GetModuleTOMGenes([FromQuery] CoexpParams coexpdata)
         {
-            CoExpRepository repository = new CoExpRepository(_hostingEnvironment);
-            string response = repository.GetModuleTOMGenes(coexpdata);
+            CoExpRepository repository = new CoExpRepository(_hostingEnvironment, _adapter);
+            string response = await repository.GetModuleTOMGenes(coexpdata);
 
             return response;
         }
 
         [HttpGet]
         [Route("GetGOFromTissue")]
-        public string GetGOFromTissue([FromQuery] CoexpParams coexpdata)
+        public async Task<string> GetGOFromTissue([FromQuery] CoexpParams coexpdata)
         {
             //category = which.one
             //network = tissue
-            CoExpRepository repository = new CoExpRepository(_hostingEnvironment);
-            string response = repository.GetGOFromTissue(coexpdata);
-            
+            CoExpRepository repository = new CoExpRepository(_hostingEnvironment, _adapter);
+            string response = await repository.GetGOFromTissue(coexpdata);
+
             //REPLACE CHARACTERS
             string parsed_response = response.Replace("query.number", "query_number");
             parsed_response = parsed_response.Replace("p.value", "p_value");
@@ -112,10 +115,10 @@ namespace CoExp_Web.Controllers
 
         [HttpGet]
         [Route("GetCellTypeFromTissue")]
-        public string GetCellTypeFromTissue([FromQuery] CoexpParams coexpdata)
+        public async Task<string> GetCellTypeFromTissue([FromQuery] CoexpParams coexpdata)
         {
-            CoExpRepository repository = new CoExpRepository(_hostingEnvironment);
-            string response = repository.GetCellTypeFromTissue(coexpdata);
+            CoExpRepository repository = new CoExpRepository(_hostingEnvironment, _adapter);
+            string response = await repository.GetCellTypeFromTissue(coexpdata);
 
             response = response.Replace("_row", "Cell Type");
 
@@ -124,29 +127,33 @@ namespace CoExp_Web.Controllers
 
         [HttpGet]
         [Route("GetTreeMenuData")]
-        public string GetTreeMenuData()
+        public async Task<string> GetTreeMenuData()
         {
             try
             {
-                dynamic jsonCategories = JsonConvert.DeserializeObject(GetNetworkCategories());
+                dynamic jsonCategories = JsonConvert.DeserializeObject(await GetNetworkCategories());
                 List<TreeMenuNode> nodes = new List<TreeMenuNode>();
                 //List<Network> networks = new List<Network>();
                 int categoryID = 1;
                 int networkID = 100;
 
-                TreeMenuNode all = new TreeMenuNode(){
+                TreeMenuNode all = new TreeMenuNode()
+                {
                     id = "0",
                     name = "All",
-                    pid = string.Empty };
+                    pid = string.Empty
+                };
                 nodes.Add(all);
 
                 foreach (var categoryName in jsonCategories)
                 {
-                    TreeMenuNode category = new TreeMenuNode() {
+                    TreeMenuNode category = new TreeMenuNode()
+                    {
                         name = categoryName,
                         id = categoryID.ToString(),
                         pid = "0",
-                        label = categoryName};
+                        label = categoryName
+                    };
                     nodes.Add(category);
 
                     CoexpParams coexpParams = new CoexpParams()
@@ -155,7 +162,7 @@ namespace CoExp_Web.Controllers
                     };
 
 
-                    dynamic jsonNetworks = JsonConvert.DeserializeObject(GetAvailableNetworks(coexpParams));
+                    dynamic jsonNetworks = JsonConvert.DeserializeObject(await GetAvailableNetworks(coexpParams));
                     foreach (var networkName in jsonNetworks)
                     {
                         TreeMenuNode network = new TreeMenuNode()
@@ -179,7 +186,7 @@ namespace CoExp_Web.Controllers
                 var jsonAllData = JsonConvert.SerializeObject(nodes);
                 return jsonAllData;
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 return "Problems with web service connection. " + ex.Message;
             }
@@ -198,10 +205,10 @@ namespace CoExp_Web.Controllers
 
         [HttpGet]
         [Route("GetMM")]
-        public string GetMM([FromQuery] CoexpParams coexpdata)
+        public async Task<string> GetMM([FromQuery] CoexpParams coexpdata)
         {
-            CoExpRepository repository = new CoExpRepository(_hostingEnvironment);
-            string response = repository.GetMM(coexpdata);
+            CoExpRepository repository = new CoExpRepository(_hostingEnvironment, _adapter);
+            string response = await repository.GetMM(coexpdata);
             return response;
         }
 
@@ -209,7 +216,7 @@ namespace CoExp_Web.Controllers
         //[Route("SendFeedback")]
         //public void SendFeedback([FromQuery] EmailMessage emailMessage)
         //{
-        //    CoExpRepository repository = new CoExpRepository(_hostingEnvironment);
+        //    CoExpRepository repository = new CoExpRepository(_hostingEnvironment, _adapter);
         //    repository.SendFeedback(emailMessage);
         //}
 
@@ -219,52 +226,52 @@ namespace CoExp_Web.Controllers
 
         [HttpPost]
         [Route("GetInfoFromQuickGO")]
-        public string GetInfoFromQuickGO([FromForm]string term)
+        public async Task<string> GetInfoFromQuickGO([FromForm] string term)
         {
-            ExternalDataRepository repository = new ExternalDataRepository();
-            string response = repository.GetInfoFromQuickGO(term);
+            ExternalDataRepository repository = new ExternalDataRepository(_adapter);
+            string response = await repository.GetInfoFromQuickGO(term);
 
             return response;
         }
 
         [HttpPost]
         [Route("GetInfoFromREACTOME")]
-        public string GetInfoFromREACTOME([FromForm]string term)
+        public async Task<string> GetInfoFromREACTOME([FromForm] string term)
         {
-            ExternalDataRepository repository = new ExternalDataRepository();
-            string response = repository.GetInfoFromREACTOME(term);
+            ExternalDataRepository repository = new ExternalDataRepository(_adapter);
+            string response = await repository.GetInfoFromREACTOME(term);
 
             return response;
         }
 
         [HttpPost]
         [Route("GetInfoFromKEGG")]
-        public string GetInfoFromKEGG([FromForm]string term)
+        public async Task<string> GetInfoFromKEGG([FromForm] string term)
         {
-            ExternalDataRepository repository = new ExternalDataRepository();
-            string response = repository.GetInfoFromKEGG(term);
+            ExternalDataRepository repository = new ExternalDataRepository(_adapter);
+            string response = await repository.GetInfoFromKEGG(term);
 
             return response;
         }
 
         [HttpPost]
         [Route("GetInfoFromGeneNetwork")]
-        public string GetInfoFromGeneNetwork([FromForm] string term)
+        public async Task<string> GetInfoFromGeneNetwork([FromForm] string term)
         {
-            ExternalDataRepository repository = new ExternalDataRepository();
-            string response = repository.GetInfoFromGeneNetwork(term);
+            ExternalDataRepository repository = new ExternalDataRepository(_adapter);
+            string response = await repository.GetInfoFromGeneNetwork(term);
 
             return response;
         }
 
         [HttpPost]
         [Route("PostReportOnGenesMultipleTissue")]
-        public string PostReportOnGenesMultipleTissue([FromBody] CoexpParams coexpdata)
+        public async Task<string> PostReportOnGenesMultipleTissue([FromBody] CoexpParams coexpdata)
         {
             //category = which.one
             //network = tissue
-            CoExpRepository repository = new CoExpRepository(_hostingEnvironment);
-            string response = repository.ReportOnGenesMultipleTissue(coexpdata);
+            CoExpRepository repository = new CoExpRepository(_hostingEnvironment, _adapter);
+            string response = await repository.ReportOnGenesMultipleTissue(coexpdata);
 
             string parsed_response = response.Replace("go.report", "go_report");
             parsed_response = parsed_response.Replace("pd.genes", "pd_genes");
@@ -278,7 +285,7 @@ namespace CoExp_Web.Controllers
 
         [HttpPost]
         [Route("PostGlobalReportOnGenes")]
-        public string PostGlobalReportOnGenes([FromBody] CoexpParams coexpdata)
+        public async Task<string> PostGlobalReportOnGenes([FromBody] CoexpParams coexpdata)
         {
             string parsed_response;
 
@@ -307,7 +314,7 @@ namespace CoExp_Web.Controllers
 
             ////Using LINQ we check whether the genes typed exist
             //if(genes.Any(x => ensembleData.Contains(x))) { 
-                
+
             //    IEnumerable<string> genesFound = genes.Where(p => ensembleData.Any(l => p == l)).ToList();
             //    IEnumerable<string> genesNotFound = genes.Where(p => !genesFound.Any(p2 => p == p2)).ToList();
 
@@ -327,17 +334,17 @@ namespace CoExp_Web.Controllers
             //    }
             //    else
             //    {
-                    /////////////////////////////////////////////////
-                    // 2. If, at least one gene has been found, we make a request to CoExp R
-                    /////////////////////////////////////////////////
-                    CoExpRepository repository = new CoExpRepository(_hostingEnvironment);
-                    string response = repository.GlobalReportOnGenes(coexpdata);
+            /////////////////////////////////////////////////
+            // 2. If, at least one gene has been found, we make a request to CoExp R
+            /////////////////////////////////////////////////
+            CoExpRepository repository = new CoExpRepository(_hostingEnvironment, _adapter);
+            string response = await repository.GlobalReportOnGenes(coexpdata);
 
-                    parsed_response = response.Replace("go.report", "go_report");
-                    parsed_response = parsed_response.Replace("pd.genes", "pd_genes");
-                    parsed_response = parsed_response.Replace("cell.type.pred", "cell_type_pred");
-                    //parsed_response = parsed_response.Replace("p.val.mods", "p_val_mods");
-                    parsed_response = parsed_response.Replace("tissue", "network");
+            parsed_response = response.Replace("go.report", "go_report");
+            parsed_response = parsed_response.Replace("pd.genes", "pd_genes");
+            parsed_response = parsed_response.Replace("cell.type.pred", "cell_type_pred");
+            //parsed_response = parsed_response.Replace("p.val.mods", "p_val_mods");
+            parsed_response = parsed_response.Replace("tissue", "network");
             //    }
             //}else
             //{
@@ -349,13 +356,13 @@ namespace CoExp_Web.Controllers
 
         [HttpPost]
         [Route("PostGetModuleTOMGraph")]
-        public string PostGetModuleTOMGraph([FromBody] CoexpParams coexpdata)
+        public async Task<string> PostGetModuleTOMGraph([FromBody] CoexpParams coexpdata)
         {
             /////////////////////////////////////////////////
             // 2. If, at least one gene has been found, we make a request to CoExp R
             /////////////////////////////////////////////////
-            CoExpRepository repository = new CoExpRepository(_hostingEnvironment);
-            string response = repository.GetModuleTOMGraph(coexpdata);
+            CoExpRepository repository = new CoExpRepository(_hostingEnvironment, _adapter);
+            string response = await repository.GetModuleTOMGraph(coexpdata);
 
             return response;
         }

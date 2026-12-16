@@ -10,11 +10,16 @@
   },
   "profiles": {
     "Default": {
-        "commandName": "IISExpress",
-        "launchBrowser": true,
-        "applicationUrl": "http://localhost:51108/",
-        "launchUrl": "coexp"
+      "commandName": "IISExpress",
+      "launchBrowser": true,
+      "applicationUrl": "http://localhost:51108/",
+      "launchUrl": "coexp"
 
+    },
+    "Kestrel": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "http://localhost:5003/coexp/"
     }
   }
 }
