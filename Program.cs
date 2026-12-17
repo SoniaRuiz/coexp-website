@@ -1,4 +1,4 @@
-﻿using System.Threading;
+using System.Threading;
 using CoExp_Web.Adapters;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,10 +17,10 @@ if (app.Environment.IsProduction())
     app.UseHttpsRedirection();
 }
 
-// In Docker the pages call /docker/API/...
+// The Docker build is published under /coexp, behind the web server
 if (app.Environment.IsEnvironment("Docker"))
 {
-    app.UsePathBase("/docker");
+    app.UsePathBase("/coexp");
 }
 
 app.UseExceptionHandler("/Run/Error");
