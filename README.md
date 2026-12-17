@@ -1,22 +1,31 @@
-[![DOI](https://zenodo.org/badge/159829943.svg)](https://zenodo.org/badge/latestdoi/159829943)
-[![Visual Studio](https://badgen.net/badge/icon/visualstudio?icon=visualstudio&label)](https://visualstudio.microsoft.com)
 
 # CoExp Web Application
+[![Visual Studio](https://badgen.net/badge/icon/visualstudio?icon=visualstudio&label)](https://visualstudio.microsoft.com)
 
-CoExp Web Application is a webpage tool developed using the ASP.NET Core Framework and built with the aim of easy the use of the family of [CoExpNets R packages](https://github.com/juanbot/CoExpNets) (author: Juan A. Botía) outside a command-line environment.
+
+> [!IMPORTANT]
+> **CoExp has a new address: https://rytenlab.com/coexp**
+>
+> The address given in the paper, `https://snca.atica.um.es/coexp/`, no longer works.
+> 
+
+
+CoExp Web Application is a web tool developed using the ASP.NET Core Framework and built to facilitate the use of the family of [CoExpNets R packages](https://github.com/juanbot/CoExpNets) (author: Juan A. Botía) outside a command-line environment.
 
 ## Publication
 
-**CoExp: A Web Tool for the Exploitation of Co-expression Networks**
+### [CoExp: A Web Tool for the Exploitation of Co-expression Networks](https://doi.org/10.3389/fgene.2021.630187)
 
-Sonia García-Ruiz, Ana L. Gil-Martínez, Alejandro Cisterna, Federico Jurado-Ruiz4, Regina H. Reynolds, NABEC (North America Brain Expression Consortium), Mark R. Cookson, John Hardy, Mina Ryten and Juan A. Botía
+Sonia García-Ruiz, Ana L. Gil-Martínez, Alejandro Cisterna, Federico Jurado-Ruiz, Regina H. Reynolds, NABEC (North America Brain Expression Consortium), Mark R. Cookson, John Hardy, Mina Ryten and Juan A. Botía
 
-**Front. Genet., 24 February 2021** *Sec. Computational Genomics
-Volume 12 - 2021* | [https://doi.org/10.3389/fgene.2021.630187](https://doi.org/10.3389/fgene.2021.630187)
+*Frontiers in Genetics* **12**:630187 · Computational Genomics · 24 February 2021
+[![Read the paper](https://badgen.net/badge/Read%20the%20paper/Frontiers%20in%20Genetics/blue)](https://doi.org/10.3389/fgene.2021.630187)
+
+**If you use CoExp in your research, please cite this paper.**
 
 ## Introduction
 
-R programming language has spread across the scientific community as the preferred way of running statistical and graphical analysis. In a biological-data-analysis context, the likelihood of using an R package noticeably increases when the data to be analyzed presents a genetic nature. However, the usage of the R language raises an important drawback: it requires command-line and coding skills to be able to use it in an effective way. Moreover, the complexity of some R operations and calculations could increase the difficulty in the interpretations of some results, even for expert users. The aim of this document is to explain the basis of the solution proposed to increase the usability of the family of [CoExpNets](https://github.com/juanbot/CoExpNets) R packages (author [Juan A. Botía](https://github.com/juanbot)).
+R programming language has spread across the scientific community as the preferred way of running statistical and graphical analysis. In a biological data analysis context, the likelihood of using an R package noticeably increases when the data to be analysed presents a genetic nature. However, the usage of the R language raises an important drawback: it requires command-line and coding skills to be able to use it in an effective way. Moreover, the complexity of some R operations and calculations could increase the difficulty in the interpretation of some results, even for expert users. The aim of this document is to explain the basis of the solution proposed to increase the usability of the family of [CoExpNets](https://github.com/juanbot/CoExpNets) R packages (author [Juan A. Botía](https://github.com/juanbot)).
 
 
 #### Why a web-based user interface?
@@ -28,7 +37,7 @@ Due to the huge growth experienced by the Internet and mobile devices during the
 
 ## Getting Started
 
-CoExp Web Application is fully working and can be reached following [this link](https://rytenlab.com/coexp/).
+CoExp Web Application is fully working and can be reached by following [this link](https://rytenlab.com/coexp/).
 
 ## Built With
 
@@ -40,7 +49,7 @@ CoExp Web Application is fully working and can be reached following [this link](
 
 ## Toolkits and Plug-ins used
 
-* [Bootstrap](https://getbootstrap.com/) - To make the website responsible.
+* [Bootstrap](https://getbootstrap.com/) - To make the website responsive.
 * [DataTables](https://datatables.net/) - To display the data in a datatable format.
 * [SheetJS](https://sheetjs.com/) - To export data in a *xlsx* format.
 * [Underscore](https://underscorejs.org/) - To enhance the JavaScript functionality of the website.
