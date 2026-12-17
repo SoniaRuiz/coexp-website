@@ -433,6 +433,8 @@ API.prototype.getAvailableNetworks = function (category, network) {
                     $("#error").hide();
                     //console.log(data);
                     data = JSON.parse(data).sort();
+                    //Replace the list, so a second response cannot add every network again
+                    $('#network_dropdown').children().remove();
                     for (let i = 0; i < data.length; i++) {
                         const net_option = $('<option>', { value: data[i], text: data[i] });
                         $('#network_dropdown')
